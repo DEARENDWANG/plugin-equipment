@@ -35,6 +35,16 @@ public class Equipment extends AbstractExtension {
 
         private String url;
 
+        private String brand;
+
+        /** using / retired / sold, empty means using */
+        private String status;
+
+        /** month the gear came into use, yyyy-MM */
+        private String since;
+
+        private String price;
+
         private Integer priority;
 
         @Schema(requiredMode = REQUIRED, pattern = "^\\S+$")

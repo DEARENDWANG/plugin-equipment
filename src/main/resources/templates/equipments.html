@@ -1,18 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title th:text="${site.title+'-'+title}"></title>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+<th:block th:fragment="head">
+    <title th:text="${site.title + '-' + title}"></title>
     <link data-n-head="true" rel="icon" type="image/x-icon" th:href="${site.favicon}">
     <th:block th:replace="~{plugin:equipment:modules/style}"></th:block>
-</head>
-
-<body>
-    <main class="layout">
-        <th:block th:replace="~{plugin:equipment:modules/equipment}"></th:block>
-    </main>
-</body>
-
+</th:block>
+<th:block th:fragment="content">
+    <th:block th:replace="~{plugin:equipment:modules/equipment}"></th:block>
+</th:block>
 </html>

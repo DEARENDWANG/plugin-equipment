@@ -1,32 +1,55 @@
 <div id="equipment">
     <th:block th:each="group : ${equipmentFinder.groupBy()}">
-        <div class="equipment-item">
-            <h2 class="equipment-item-title" th:text="${group.spec.displayName}"></h2>
-            <div class="equipment-item-description" th:if="${not #strings.isEmpty(group.spec.description)}" th:text="${group.spec.description}"></div>
-            <div class="equipment-item-content">
-                <div th:each="equipment : ${group.equipments}" class="equipment-item-content-item">
-                    <div class="equipment-item-content-item-cover">
-                        <img class="equipment-item-content-item-image entered" th:alt="${equipment.spec.displayName}"
-                            th:src="${equipment.spec.cover}">
-                    </div>
-                    <div class="equipment-item-content-item-info">
-                        <div class="equipment-item-content-item-name" th:text="${equipment.spec.displayName}">
-                        </div>
-                        <div class="equipment-item-content-item-specification"
-                             th:if="${not #strings.isEmpty(equipment.spec.specification)}"
-                            th:text="${equipment.spec.specification}"></div>
-                        <div class="equipment-item-content-item-description"
-                             th:if="${not #strings.isEmpty(equipment.spec.description)}"
-                             th:text="${equipment.spec.description}">
-                        </div>
-                        <div class="equipment-item-content-item-toolbar" th:if="${not #strings.isEmpty(equipment.spec.url)}">
-                            <a class="equipment-item-content-item-link" th:href="${equipment.spec.url}"
-                                target="_blank">详情</a>
-                        </div>
-                    </div>
-
+        <section class="eq-group">
+            <header class="eq-group__head">
+                <div>
+                    <h2 class="eq-group__title" th:text="${group.spec.displayName}"></h2>
+                    <p class="eq-group__desc" th:if="${not #strings.isEmpty(group.spec.description)}" th:text="${group.spec.description}"></p>
                 </div>
+                
+            </header>
+            <div class="eq-grid">
+                <article th:each="equipment : ${group.equipments}" class="eq-card"
+                         th:classappend="${equipment.spec.status == 'retired' or equipment.spec.status == 'sold'} ? ' is-gone' : (${equipment.spec.status == 'dusty'} ? ' is-dusty' : '')">
+                    <div class="eq-card__cover">
+                        <img class="eq-card__img" th:alt="${equipment.spec.displayName}" th:src="${equipment.spec.cover}" loading="lazy">
+                    </div>
+                    <div class="eq-card__body">
+                        <h3 class="eq-card__name">
+                            <span th:text="${equipment.spec.displayName}"></span>
+                            <span class="eq-card__brand" th:if="${not #strings.isEmpty(equipment.spec.brand)}" th:text="${equipment.spec.brand}"></span>
+                            <span class="eq-card__tag is-using" th:if="${equipment.spec.status == null or equipment.spec.status == '' or equipment.spec.status == 'using'}">在用</span>
+                            <span class="eq-card__tag is-dusty" th:if="${equipment.spec.status == 'dusty'}">吃灰</span>
+                            <span class="eq-card__tag is-retired" th:if="${equipment.spec.status == 'retired'}">退役</span>
+                            <span class="eq-card__tag is-sold" th:if="${equipment.spec.status == 'sold'}">已售出</span>
+                        </h3>
+                        <p class="eq-card__spec" th:if="${not #strings.isEmpty(equipment.spec.specification)}" th:text="${equipment.spec.specification}"></p>
+                        <p class="eq-card__desc" th:if="${not #strings.isEmpty(equipment.spec.description)}" th:text="${equipment.spec.description}"></p>
+                        <div class="eq-card__meta" th:if="${not #strings.isEmpty(equipment.spec.price) or not #strings.isEmpty(equipment.spec.since) or not #strings.isEmpty(equipment.spec.url)}"
+                             th:attr="data-since=${equipment.spec.since}">
+                            <span class="eq-card__price" th:if="${not #strings.isEmpty(equipment.spec.price)}" th:text="${equipment.spec.price}"></span>
+                            <span class="eq-card__since" th:if="${not #strings.isEmpty(equipment.spec.since)}"></span>
+                            <a class="eq-card__link" th:if="${not #strings.isEmpty(equipment.spec.url)}" th:href="${equipment.spec.url}" target="_blank" rel="noopener">详情</a>
+                        </div>
+                    </div>
+                </article>
             </div>
-        </div>
+        </section>
     </th:block>
+<script th:inline="none">
+    (function () {
+        Array.prototype.forEach.call(document.querySelectorAll(".eq-card__meta[data-since]"), function (row) {
+            var raw = row.getAttribute("data-since") || "";
+            var m = raw.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+            var label = row.querySelector(".eq-card__since");
+            if (!m || !label) return;
+            var now = new Date();
+            var months = (now.getFullYear() - Number(m[1])) * 12 + (now.getMonth() + 1 - Number(m[2]));
+            if (months < 0) return;
+            if (months === 0) { label.textContent = "本月入手"; return; }
+            var y = Math.floor(months / 12), mo = months % 12;
+            label.textContent = "入手 " + (y ? y + " 年" : "") + (y && mo ? " " : "") + (mo ? mo + " 个月" : "");
+        });
+    })();
+</script>
 </div>

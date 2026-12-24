@@ -28,6 +28,10 @@ export interface EquipmentSpec {
   description?: string;
   url: string;
   cover?: string;
+  brand?: string;
+  status?: string;
+  since?: string;
+  price?: string;
   priority?: number;
   groupName: string;
 }

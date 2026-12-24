@@ -8,7 +8,7 @@ import {
   IconAddCircle,
   IconArrowLeft,
   IconArrowRight,
-  IconCheckboxFill,
+  IconCheck,
   Toast,
   VButton,
   VCard,
@@ -404,7 +404,7 @@ const onEditingModalClose = () => {
       <div class=":uno: min-w-0 flex-1 shrink">
         <VCard>
           <template #header>
-            <div class=":uno: block w-full bg-gray-50 px-4 py-3">
+            <div class=":uno: block w-full px-4 py-3">
               <div class=":uno: relative flex flex-col items-start sm:flex-row sm:items-center">
                 <div class=":uno: mr-4 hidden items-center sm:flex">
                   <input v-model="checkedAll" type="checkbox" @change="handleCheckAllChange" />
@@ -449,7 +449,7 @@ const onEditingModalClose = () => {
             <VEmpty message="你可以尝试刷新或者新建装备" title="当前没有装备">
               <template #actions>
                 <VSpace>
-                  <VButton @click="refetch"> 刷新</VButton>
+                  <VButton @click="refetch()"> 刷新</VButton>
                   <VButton v-permission="['plugin:equipment:manage']" type="primary" @click="handleOpenEditingModal()">
                     <template #icon>
                       <IconAddCircle class=":uno: size-full" />
@@ -476,14 +476,18 @@ const onEditingModalClose = () => {
                 :key="equipment.metadata.name"
                 :body-class="[':uno: !p-0']"
                 :class="{
-                  ':uno: ring-primary ring-1': isChecked(equipment),
                   ':uno: ring-1 ring-red-600': equipment.metadata.deletionTimestamp,
                 }"
+                :style="isChecked(equipment) ? 'outline: 2px solid var(--ui-color-primary); outline-offset: -1px;' : ''"
                 class=":uno: hover:shadow drag-element "
                 @click="handleOpenEditingModal(equipment)"
               >
-                <div class=":uno: group relative bg-white">
-                  <div class=":uno: block aspect-16/9 size-full cursor-pointer overflow-hidden bg-gray-100 relative">
+                <div class=":uno: group relative bg-neutral-100 [html[data-theme=dark]_&]:bg-neutral-800">
+                  <div
+                    :class="{ ':uno: opacity-60': selectedEquipmentNames.includes(equipment.metadata.name) }"
+                    class=":uno: block size-full cursor-pointer overflow-hidden relative"
+                    style="aspect-ratio: 16 / 9; background-color: transparent"
+                  >
                     <LazyImage
                       :key="equipment.metadata.name"
                       :alt="equipment.spec.displayName"
@@ -497,7 +501,7 @@ const onEditingModalClose = () => {
                       </template>
                       <template #error>
                         <div class=":uno: h-full flex items-center justify-center object-cover">
-                          <span class=":uno: text-xs text-red-400"> 加载异常 </span>
+                          <span class=":uno: text-xs" style="color: var(--ui-color-danger)"> 加载异常 </span>
                         </div>
                       </template>
                     </LazyImage>
@@ -505,7 +509,7 @@ const onEditingModalClose = () => {
 
                   <p
                     v-tooltip="equipment.spec.displayName"
-                    class=":uno: block cursor-pointer truncate px-2 py-1 text-center text-xs text-gray-700 font-medium"
+                    class=":uno: block cursor-pointer truncate px-2 py-1 text-center text-xs text-gray-700 font-medium [html[data-theme=dark]_&]:text-gray-300"
                   >
                     {{ equipment.spec.displayName }}
                   </p>
@@ -514,20 +518,19 @@ const onEditingModalClose = () => {
                     删除中...
                   </div>
 
-                  <div
+                  <button
                     v-if="!equipment.metadata.deletionTimestamp"
                     v-permission="['plugin:equipment:manage']"
-                    :class="{ ':uno: !flex': selectedEquipmentNames.includes(equipment.metadata.name) }"
-                    class=":uno: absolute left-0 top-0 hidden h-1/3 w-full cursor-pointer justify-end from-gray-300 to-transparent bg-gradient-to-b ease-in-out group-hover:flex"
+                    type="button"
+                    :class="{
+                      ':uno: border-primary bg-primary text-white opacity-100': selectedEquipmentNames.includes(equipment.metadata.name),
+                      ':uno: border-white/85 bg-black/40 text-transparent opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-black/60': !selectedEquipmentNames.includes(equipment.metadata.name),
+                    }"
+                    class=":uno: absolute left-1.5 top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full border-2 cursor-pointer transition-all"
                     @click.stop="selectedEquipmentNames.includes(equipment.metadata.name) ? selectedEquipmentNames.splice(selectedEquipmentNames.indexOf(equipment.metadata.name), 1) : selectedEquipmentNames.push(equipment.metadata.name)"
                   >
-                    <IconCheckboxFill
-                      :class="{
-                        ':uno: !text-primary': selectedEquipmentNames.includes(equipment.metadata.name),
-                      }"
-                      class=":uno: hover:text-primary mr-1 mt-1 h-6 w-6 cursor-pointer text-white transition-all"
-                    />
-                  </div>
+                    <IconCheck class=":uno: h-3 w-3" />
+                  </button>
                 </div>
               </VCard>
             </VueDraggable>

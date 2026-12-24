@@ -142,7 +142,7 @@ function onGroupEditingModalClose() {
         <table class=":uno: w-full border-spacing-0">
           <VueDraggable
             v-model="groups"
-            class=":uno: divide-y divide-gray-100"
+            class=":uno: "
             group="group"
             handle=".drag-element"
             item-key="metadata.name"
@@ -158,7 +158,7 @@ function onGroupEditingModalClose() {
             >
               <template #prepend>
                 <div
-                  class=":uno: drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-gray-100 transition-all group-hover:flex hover:bg-gray-200"
+                  class=":uno: drag-element absolute inset-y-0 left-0 hidden w-3.5 cursor-move items-center bg-black/5 transition-all group-hover:flex hover:bg-black/10 [html[data-theme=dark]_&]:bg-white/10 [html[data-theme=dark]_&]:hover:bg-white/20"
                 >
                   <IconList class=":uno: size-3.5" />
                 </div>
@@ -195,7 +195,6 @@ function onGroupEditingModalClose() {
         <VButton
           v-permission="['plugin:equipment:manage']"
           block
-          type="secondary"
           @click="handleOpenEditingModal(undefined)"
         >
           新增分组

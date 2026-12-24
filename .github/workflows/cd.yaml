@@ -10,11 +10,13 @@ jobs:
     uses: halo-sigs/reusable-workflows/.github/workflows/plugin-cd.yaml@v3
     permissions:
       contents: write
-    secrets:
-      halo-pat: ${{ secrets.HALO_PAT }}
+    # 商店发布相关入参：fork 不发商店，注释掉并跳过 appstore job
+    # secrets:
+    #   halo-pat: ${{ secrets.HALO_PAT }}
     with:
       ui-path: "ui"
-      pnpm-version: 10
+      pnpm-version: 12
       node-version: 22
       java-version: 21
-      app-id: app-ytygyqml
+      skip-appstore-release: true
+      # app-id: app-ytygyqml

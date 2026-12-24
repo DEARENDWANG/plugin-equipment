@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { EquipmentGroup } from "@/types";
 import { axiosInstance } from "@halo-dev/api-client";
-import { VButton, VModal, VSpace } from "@halo-dev/components";
+import { VButton, VModal, VSpace, Toast } from "@halo-dev/components";
 import { cloneDeep } from "lodash-es";
 import {computed, nextTick, onMounted, ref, useTemplateRef, watch} from "vue";
 
@@ -47,9 +47,15 @@ const modalTitle = computed(() => {
 });
 const annotationsGroupFormRef = ref();
 
+const blurActive = () => {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement) active.blur();
+};
+
 const handleCreateOrUpdateGroup = async () => {
   annotationsGroupFormRef.value?.handleSubmit();
   await nextTick();
+  await new Promise((resolve) => setTimeout(resolve, 0));
   const { customAnnotations, annotations, customFormInvalid, specFormInvalid } = annotationsGroupFormRef.value || {};
   if (customFormInvalid || specFormInvalid) {
     return;
@@ -68,9 +74,11 @@ const handleCreateOrUpdateGroup = async () => {
     } else {
       await axiosInstance.post("/apis/equipment.kunkunyu.com/v1alpha1/equipmentgroups", formState.value);
     }
+    Toast.success(isUpdateMode.value ? "保存成功" : "添加成功");
     modal.value?.close();
   } catch (e) {
     console.error("Failed to create equipment group", e);
+    Toast.error("保存失败");
   } finally {
     isSubmitting.value = false;
   }
@@ -94,10 +102,10 @@ onMounted(() => {
       <div class=":uno: md:grid md:grid-cols-4 md:gap-6">
         <div class=":uno: md:col-span-1">
           <div class=":uno: sticky top-0">
-            <span class=":uno: text-base text-gray-900 font-medium"> 常规 </span>
+            <span class=":uno: text-base text-gray-900 font-medium [html[data-theme=dark]_&]:text-gray-100"> 常规 </span>
           </div>
         </div>
-        <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-gray-100">
+        <div class=":uno: mt-5 md:col-span-3 md:mt-0 space-y-5">
           <FormKit
             name="displayName"
             label="分组名称"
@@ -115,15 +123,15 @@ onMounted(() => {
       </div>
     </FormKit>
     <div class=":uno: py-5">
-      <div class=":uno: border-t border-gray-200"></div>
+      <div class=":uno: border-t border-gray-200 [html[data-theme=dark]_&]:border-gray-700"></div>
     </div>
     <div class=":uno: md:grid md:grid-cols-4 md:gap-6">
       <div class=":uno: md:col-span-1">
         <div class=":uno: sticky top-0">
-          <span class=":uno: text-base text-gray-900 font-medium"> 元数据 </span>
+          <span class=":uno: text-base text-gray-900 font-medium [html[data-theme=dark]_&]:text-gray-100"> 元数据 </span>
         </div>
       </div>
-      <div class=":uno: mt-5 md:col-span-3 md:mt-0 divide-y divide-gray-100">
+      <div class=":uno: mt-5 md:col-span-3 md:mt-0 space-y-5">
         <AnnotationsForm
           :key="formState.metadata.name"
           ref="annotationsGroupFormRef"
@@ -135,7 +143,7 @@ onMounted(() => {
     </div>
     <template #footer>
       <VSpace>
-        <VButton :loading="isSubmitting" type="secondary" @click="$formkit.submit('equipment-group-form')">
+        <VButton :loading="isSubmitting" type="secondary" @mousedown="blurActive" @click="$formkit.submit('equipment-group-form')">
           提交
         </VButton>
         <VButton @click="emit('close')">取消</VButton>
